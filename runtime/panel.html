@@ -1,0 +1,737 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>ZCode 壁纸</title>
+<style>
+  :root{
+    --bg:#14161d; --panel:#1b1e27; --card:#20242f; --line:#2a2f3c; --fg:#e6e8ee; --dim:#8b93a7;
+    --accent:#a78bfa; --accent2:#7c3aed;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);
+    font:12.5px/1.45 "Segoe UI","Microsoft YaHei",system-ui,sans-serif;
+    -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+  body{display:flex;flex-direction:column;overflow:hidden}
+
+  /* 顶栏 */
+  .top{padding:8px 8px 6px;border-bottom:1px solid var(--line);flex:0 0 auto}
+  .top .row1{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+  .top .brand{font-weight:600;font-size:12.5px;white-space:nowrap}
+  .top .cnt{font-size:10.5px;color:var(--dim);border:1px solid var(--line);border-radius:99px;padding:1px 7px}
+  .top input{flex:1;min-width:0;background:var(--panel);border:1px solid var(--line);color:var(--fg);
+    border-radius:7px;padding:5px 8px;outline:none;font-size:11.5px}
+  .top input:focus{border-color:var(--accent)}
+
+  /* tab */
+  .tabs{display:flex;flex:0 0 auto;border-bottom:1px solid var(--line)}
+  .tabs button{flex:1;background:transparent;border:0;border-bottom:2px solid transparent;color:var(--dim);
+    padding:7px 0;font-size:11.5px;cursor:pointer;font-weight:600}
+  .tabs button.on{color:var(--fg);border-bottom-color:var(--accent)}
+
+  main{flex:1;min-height:0;display:flex;flex-direction:column}
+  section{flex:1;min-height:0;display:flex;flex-direction:column}
+  section.hide{display:none}
+
+  /* 分类 chips */
+  .chips{display:flex;gap:5px;padding:6px 8px 4px;flex:0 0 auto;flex-wrap:wrap}
+  .chip{background:var(--panel);border:1px solid var(--line);color:var(--dim);border-radius:99px;
+    padding:2px 9px;font-size:10.5px;cursor:pointer}
+  .chip.on{color:#fff;background:color-mix(in oklab,var(--accent2) 70%,transparent);border-color:var(--accent)}
+
+  /* 网格 */
+  .grid{flex:1;overflow:auto;padding:4px 8px 8px;display:grid;gap:6px;
+    grid-template-columns:repeat(auto-fill,minmax(104px,1fr));align-content:start;
+    overscroll-behavior:contain;scroll-behavior:smooth}
+  /* 卡片高度【写死】，不交给 grid 的 auto 行高去算 ——
+     overflow:hidden 的 grid item 会让 auto 行高按压缩后的 min-content 算，
+     卡片就被压成一条。显式 height 不会被 stretch 覆盖，结构完全可控。 */
+  .card{background:var(--card);border:1px solid var(--line);border-radius:8px;overflow:hidden;
+    cursor:pointer;transition:.12s;display:flex;flex-direction:column;height:112px}
+  .card:hover{border-color:var(--accent);transform:translateY(-1px)}
+  .card.on{border-color:var(--accent);box-shadow:0 0 0 2px color-mix(in oklab,var(--accent) 45%,transparent)}
+  .card .thumb{position:relative;flex:0 0 78px;height:78px;width:100%;background:#000;overflow:hidden}
+  .card .thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;
+    max-width:none;max-height:none;min-width:0;min-height:0}
+  .card .m{flex:1 1 auto;min-height:0;overflow:hidden;padding:4px 5px 5px}
+  .card .t{font-size:10.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .card .s{font-size:9.5px;color:var(--dim);margin-top:1px;display:flex;gap:4px;align-items:center}
+  .tag{font-size:9px;padding:0 4px;border-radius:3px;white-space:nowrap}
+  .tag.v{background:#065f46;color:#a7f3d0}
+  .tag.sc{background:#4c1d95;color:#ddd6fe}
+  .tag.im{background:#3f3f46;color:#d4d4d8}
+
+  /* 底栏 */
+  .bar{flex:0 0 auto;display:flex;gap:6px;padding:7px 8px;border-top:1px solid var(--line)}
+  .bar button{flex:1;border:0;border-radius:7px;padding:7px 0;font-size:11.5px;font-weight:600;cursor:pointer;
+    background:var(--panel);color:var(--fg);border:1px solid var(--line)}
+  .bar button.primary{flex:1.6;background:var(--accent2);color:#fff;border-color:transparent}
+  .bar button:disabled{opacity:.45;cursor:not-allowed}
+  .bar2{flex:0 0 auto;display:flex;gap:6px;align-items:center;padding:0 8px 7px;font-size:10.5px;color:var(--dim)}
+  .bar2 select{background:var(--panel);border:1px solid var(--line);color:var(--fg);border-radius:6px;
+    padding:2px 4px;font-size:10.5px}
+  .bar2 .ghost{margin-left:auto;background:transparent;border:1px solid var(--line);color:var(--dim);
+    border-radius:6px;padding:3px 8px;font-size:10.5px;cursor:pointer}
+
+  /* 参数面板 */
+  .params{flex:1;overflow:auto;padding:12px 12px 6px}
+  .row{margin-bottom:14px}
+  .row label{display:flex;justify-content:space-between;align-items:baseline;
+    font-size:11.5px;margin-bottom:7px;color:var(--dim);letter-spacing:.2px}
+  .row label b{color:var(--fg);font-weight:600;font-variant-numeric:tabular-nums}
+
+  /* 滑块：自绘轨道 + 白色实心圆点（系统默认样式在高 DPI 下会发虚） */
+  input[type=range]{
+    -webkit-appearance:none;appearance:none;display:block;
+    width:100%;height:14px;margin:0;background:transparent;cursor:pointer;
+  }
+  input[type=range]::-webkit-slider-runnable-track{
+    height:4px;border-radius:99px;
+    background:linear-gradient(90deg,var(--accent2) var(--p,50%),rgba(255,255,255,.13) var(--p,50%));
+  }
+  input[type=range]::-webkit-slider-thumb{
+    -webkit-appearance:none;appearance:none;
+    width:12px;height:12px;margin-top:-4px;border-radius:50%;
+    background:#fff;
+    box-shadow:0 0 0 2px rgba(15,17,23,.6),0 1px 3px rgba(0,0,0,.5);
+    transition:transform .12s cubic-bezier(.2,.8,.2,1);
+  }
+  input[type=range]:hover::-webkit-slider-thumb{transform:scale(1.1)}
+  input[type=range]:active::-webkit-slider-thumb{transform:scale(1.18)}
+  input[type=range]:focus{outline:none}
+  input[type=range]:focus-visible::-webkit-slider-thumb{
+    box-shadow:0 0 0 2px rgba(15,17,23,.6),0 0 0 4px rgba(167,139,250,.5);
+  }
+  input[type=range]:disabled{opacity:.45;cursor:not-allowed}
+
+  select.wide{width:100%;background:var(--panel);border:1px solid var(--line);color:var(--fg);
+    border-radius:7px;padding:6px 8px;font-size:11.5px}
+
+  /* 强调色色板：实心圆 + 细内描边；选中用双环 + 勾，不再用发虚的渐变边 */
+  .swatches{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:2px}
+  .sw{
+    width:20px;height:20px;border-radius:50%;border:0;padding:0;position:relative;
+    background:var(--c);cursor:pointer;font:inherit;color:inherit;
+    box-shadow:inset 0 0 0 1px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.22);
+    transition:transform .14s cubic-bezier(.2,.8,.2,1);
+  }
+  .sw:hover{transform:translateY(-1px) scale(1.06)}
+  .sw:focus-visible{outline:none;
+    box-shadow:inset 0 0 0 1px rgba(0,0,0,.28),0 0 0 3px rgba(167,139,250,.55)}
+  .sw.on{box-shadow:0 0 0 2px var(--panel),0 0 0 3.5px var(--fg),inset 0 0 0 1px rgba(0,0,0,.25)}
+  .sw.on::after{
+    content:"";position:absolute;inset:0;border-radius:50%;
+    background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'><path d='M5 13l4 4L19 7'/></svg>") center/11px 11px no-repeat;
+    filter:drop-shadow(0 0 1px rgba(0,0,0,.8));
+  }
+  /* 自定义取色器：虚线圆 + 加号 */
+  .sw.custom{
+    background:transparent;box-shadow:none;border:1px dashed rgba(255,255,255,.3);
+    display:grid;place-items:center;overflow:hidden;
+  }
+  .sw.custom::before{content:"+";font-size:13px;line-height:1;color:var(--dim)}
+  .sw.custom:hover{border-color:var(--fg)}
+  .sw.custom:hover::before{color:var(--fg)}
+  .sw.custom input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;border:0;padding:0}
+
+  /* 状态 */
+  .status{flex:0 0 auto;padding:0 10px 8px;font-size:10.5px;color:var(--dim);min-height:15px;word-break:break-all}
+  .status.warn{color:#fca5a5}
+  .status.ok{color:#86efac}
+</style>
+</head>
+<body>
+
+<div class="top">
+  <div class="row1">
+    <span class="brand">ZCode 壁纸</span>
+    <span class="cnt" id="count">…</span>
+    <input id="q" placeholder="搜索标题 / ID">
+  </div>
+</div>
+
+<nav class="tabs">
+  <button data-tab="wall" class="on">壁纸</button>
+  <button data-tab="look">外观</button>
+  <button data-tab="play">播放</button>
+</nav>
+
+<main>
+  <!-- 壁纸 -->
+  <section id="tab-wall">
+    <div class="chips">
+      <button class="chip on" data-kind="all">全部</button>
+      <button class="chip" data-kind="video">视频</button>
+      <button class="chip" data-kind="scene">场景·实时</button>
+      <button class="chip" data-kind="image">预览图</button>
+    </div>
+    <div class="grid" id="grid"><div class="status">加载中…</div></div>
+    <div class="bar">
+      <button id="apply" class="primary" disabled>应用这张</button>
+    </div>
+    <div class="bar2">
+      <label><input type="checkbox" id="auto"> 自动轮播</label>
+      <select id="autoInt">
+        <option value="30">30 秒</option>
+        <option value="60" selected>1 分钟</option>
+        <option value="300">5 分钟</option>
+        <option value="900">15 分钟</option>
+      </select>
+      <button class="ghost" id="stop">移除壁纸</button>
+    </div>
+  </section>
+
+  <!-- 外观 -->
+  <section id="tab-look" class="hide">
+    <div class="params">
+      <div class="row">
+        <label>遮罩浓度 <b><span id="veilV">10</span></b></label>
+        <input type="range" id="veil" min="0" max="100" value="10">
+      </div>
+      <div class="row">
+        <label>面板不透明度 <b><span id="panelV">30</span></b></label>
+        <input type="range" id="panel" min="0" max="100" value="30">
+      </div>
+      <div class="row">
+        <label>壁纸模糊 <b><span id="blurV">0</span> px</b></label>
+        <input type="range" id="blur" min="0" max="40" value="0">
+      </div>
+      <div class="row">
+        <label>壁纸亮度 <b><span id="dimV">100</span>%</b></label>
+        <input type="range" id="dim" min="20" max="150" value="100">
+      </div>
+      <div class="row">
+        <label>强调色 <b id="accentHex">#7c3aed</b></label>
+        <div class="swatches" id="swatches">
+          <button class="sw" data-c="#7c3aed" style="--c:#7c3aed" title="哥特紫（默认）"></button>
+          <button class="sw" data-c="#d946ef" style="--c:#d946ef" title="品红"></button>
+          <button class="sw" data-c="#f43f5e" style="--c:#f43f5e" title="玫瑰红"></button>
+          <button class="sw" data-c="#f59e0b" style="--c:#f59e0b" title="琥珀"></button>
+          <button class="sw" data-c="#10b981" style="--c:#10b981" title="翡翠绿"></button>
+          <button class="sw" data-c="#06b6d4" style="--c:#06b6d4" title="青"></button>
+          <button class="sw" data-c="#3b82f6" style="--c:#3b82f6" title="蓝"></button>
+          <label class="sw custom" title="自定义颜色"><input type="color" id="accentPick" value="#7c3aed"></label>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 播放 -->
+  <section id="tab-play" class="hide">
+    <div class="params">
+      <div class="row">
+        <label>实时渲染帧率上限 <b><span id="fpsV">30</span> fps</b></label>
+        <input type="range" id="fps" min="10" max="60" value="30">
+      </div>
+      <div class="row">
+        <label>壁纸模式</label>
+        <select class="wide" id="mode">
+          <option value="auto">自动（场景走实时渲染）</option>
+          <option value="css">只用 CSS 层</option>
+          <option value="scene">强制实时渲染</option>
+        </select>
+      </div>
+      <div class="row">
+        <label>音量 <b><span id="volV">0</span>%</b></label>
+        <input type="range" id="vol" min="0" max="100" value="0" disabled>
+      </div>
+    </div>
+    <div class="bar">
+      <button id="apply2" class="primary">应用播放设置</button>
+    </div>
+  </section>
+</main>
+
+<div class="status" id="status"></div>
+
+<script>
+/* ============================================================
+ * MCP Apps 握手（与宿主，侧边栏用）
+ * ============================================================ */
+const PROTOCOL_VERSION = '2026-01-26';
+const API = 'http://127.0.0.1:8892';
+
+let nextId = 1;
+const pending = new Map();
+let hostReady = false;
+
+window.addEventListener('message', (e) => {
+  const m = e.data;
+  if (!m || m.jsonrpc !== '2.0') return;
+  if (m.id != null && pending.has(m.id)) {
+    const { resolve, reject } = pending.get(m.id);
+    pending.delete(m.id);
+    if (m.error) reject(new Error(m.error.message || 'rpc error'));
+    else resolve(m.result);
+  }
+});
+
+function rpc(method, params, timeoutMs = 20000) {
+  const id = nextId++;
+  return new Promise((resolve, reject) => {
+    pending.set(id, { resolve, reject });
+    try {
+      window.parent.postMessage({ jsonrpc: '2.0', id, method, params }, '*');
+    } catch (e) {
+      pending.delete(id);
+      reject(e);
+      return;
+    }
+    setTimeout(() => {
+      if (pending.has(id)) {
+        pending.delete(id);
+        reject(new Error('timeout: ' + method));
+      }
+    }, timeoutMs);
+  });
+}
+const notify = (method, params) => {
+  try { window.parent.postMessage({ jsonrpc: '2.0', method, params }, '*'); } catch {}
+};
+
+/* ============================================================ 小工具 */
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[<>&"]/g, (c) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' }[c]));
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+function setStatus(s, kind) {
+  const el = $('status');
+  el.textContent = s || '';
+  el.className = 'status' + (kind ? ' ' + kind : '');
+}
+
+/* ============================================================ 状态 */
+let all = [];
+let cfg = {};
+let picked = null;
+let kindFilter = 'all';
+let autoTimer = null;
+
+const KIND_TAG = { video: ['v', '视频'], scene: ['sc', '场景·实时'], image: ['im', '预览图'] };
+
+function visible() {
+  const q = $('q').value.trim().toLowerCase();
+  return all.filter((w) => {
+    if (kindFilter !== 'all' && w.kind !== kindFilter) return false;
+    if (q && !(w.title.toLowerCase().includes(q) || w.id.includes(q))) return false;
+    return true;
+  });
+}
+
+function render() {
+  const list = visible();
+  $('count').textContent = list.length === all.length ? `${all.length} 个` : `${list.length}/${all.length}`;
+  if (!list.length) {
+    $('grid').innerHTML = '<div class="status">没有匹配的壁纸</div>';
+    return;
+  }
+  $('grid').innerHTML = list
+    .map((w) => {
+      const [cls, label] = KIND_TAG[w.kind] || ['im', w.type || '?'];
+      return `<div class="card ${picked === w.id ? 'on' : ''}" data-id="${w.id}">
+        <div class="thumb"><img loading="lazy" decoding="async" src="${API}/thumb/${w.id}" alt=""></div>
+        <div class="m">
+          <div class="t" title="${esc(w.title)}">${esc(w.title)}</div>
+          <div class="s"><span class="tag ${cls}">${label}</span>${w.id}</div>
+        </div>
+      </div>`;
+    })
+    .join('');
+
+  $('grid').querySelectorAll('.card').forEach((el) => {
+    el.onclick = () => {
+      picked = el.dataset.id;
+      $('apply').disabled = false;
+      render();
+      setStatus('已选：' + (all.find((w) => w.id === picked)?.title || picked));
+    };
+  });
+}
+
+/* ============================================================ 数据 */
+async function callTool(name, args) {
+  const r = await rpc('tools/call', { name, arguments: args || {} });
+  const first = (r && r.content && r.content[0]) || null;
+  if (r && r.isError) throw new Error(first?.text || '工具调用失败');
+  const text = first?.text || '';
+  try { return JSON.parse(text); } catch { return text; }
+}
+
+async function loadViaMcp() {
+  const data = await callTool('list_wallpapers', { limit: 400 });
+  all = Array.isArray(data?.items) ? data.items : [];
+  const st = await callTool('get_status').catch(() => null);
+  if (st && typeof st === 'object') cfg = st;
+}
+
+async function loadViaHttp() {
+  const r = await fetch(API + '/api/wallpapers', { cache: 'no-store' });
+  if (!r.ok) throw new Error('HTTP ' + r.status);
+  const d = await r.json();
+  all = d.items || [];
+  try {
+    const s = await (await fetch(API + '/api/status', { cache: 'no-store' })).json();
+    cfg = s.config || {};
+  } catch {}
+}
+
+/* 强调色：色板点一下立刻生效（走同一个 restyle 通道） */
+let accent = '#7c3aed';
+/* 服务端当前生效的帧率：用来判断 fps 那次改动到底有没有被接受 */
+let cfgFps = null;
+function setAccent(hex, push = true) {
+  const v = String(hex || '').trim().toLowerCase();
+  if (!/^#[0-9a-f]{6}$/.test(v)) return;
+  accent = v;
+  /* 面板自己的主色也跟着走，滑块填充 / 主按钮 / 选中项 / 标签下划线才不会和壁纸强调色脱节 */
+  document.documentElement.style.setProperty('--accent2', v);
+  document.documentElement.style.setProperty('--accent', v);
+  const hexEl = $('accentHex');
+  if (hexEl) hexEl.textContent = v;
+  const pick = $('accentPick');
+  if (pick) pick.value = v;
+  document.querySelectorAll('.sw[data-c]').forEach((b) => {
+    b.classList.toggle('on', String(b.dataset.c).toLowerCase() === v);
+  });
+  if (push) scheduleRestyle();
+}
+
+function syncControls() {
+  const put = (id, v, fmt) => {
+    if (v == null) return;
+    $(id).value = v;
+    const out = $(id + 'V');
+    if (out) out.textContent = fmt ? fmt(v) : v;
+  };
+  put('veil', cfg.veil);
+  put('panel', cfg.panelOpacity);
+  put('blur', cfg.blur);
+  put('dim', cfg.dim);
+  put('fps', cfg.sceneFps);
+  if (cfg.sceneFps != null) cfgFps = Number(cfg.sceneFps);
+  if (cfg.mode) $('mode').value = cfg.mode;
+  if (cfg.accentLight) {
+    setAccent(cfg.accentLight, false);
+  }
+  if (cfg.wallpaper) picked = String(cfg.wallpaper).replace(/^we:/, '') || null;
+  if (picked) $('apply').disabled = false;
+  /* 值是从配置同步过来的，轨道填充要跟着重画 */
+  ['veil', 'panel', 'blur', 'dim', 'fps', 'vol'].forEach((k) => paintRange($(k)));
+}
+
+/* ============================================================ 应用 */
+function params() {
+  return {
+    veil: +$('veil').value,
+    panel: +$('panel').value,
+    blur: +$('blur').value,
+    dim: +$('dim').value,
+    fps: +$('fps').value,
+    mode: $('mode').value,
+    accentLight: accent,
+  };
+}
+
+async function doApply(id) {
+  const target = id || picked;
+  if (!target) return setStatus('先选一张壁纸喵', 'warn');
+
+  const p = params();
+  $('apply').disabled = true;
+  $('apply2').disabled = true;
+  setStatus('应用中…');
+
+  /* 1) 侧边栏：走 MCP（不受 iframe CORS 限制） */
+  if (hostReady) {
+    try {
+      const d = await callTool('apply_wallpaper', {
+        id: target,
+        veil: p.veil,
+        panel: p.panel,
+        blur: p.blur,
+        dim: p.dim,
+        accentLight: p.accentLight,
+        fps: p.fps,
+        mode: p.mode,
+      });
+      if (d && d.ok) {
+        setStatus(d.hot ? '已切换喵～（热加载，没有重启注入器）' : '已应用喵～（注入器已重启）', 'ok');
+        picked = target;
+        render();
+        return;
+      }
+      if (d && d.error) return setStatus('失败：' + d.error, 'warn');
+    } catch {
+      /* 旧版 mcp-server 没这个工具 → 落 HTTP */
+    }
+  }
+
+  /* 2) 兜底：HTTP（浏览器打开时走这条） */
+  try {
+    const r = await fetch(API + '/api/apply', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ id: target, ...p }),
+    });
+    const d = await r.json();
+    if (d.ok) {
+      setStatus(d.hot ? '已切换喵～（热加载）' : '已应用喵～（注入器已重启）', 'ok');
+      picked = target;
+      render();
+    } else {
+      setStatus('失败：' + d.error, 'warn');
+    }
+  } catch {
+    /* 服务可能刚被拉起，等 1.5 秒重试一次 */
+    await sleep(1500);
+    try {
+      const r2 = await fetch(API + '/api/apply', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ id: target, ...p }),
+      });
+      const d2 = await r2.json();
+      setStatus(
+        d2.ok ? (d2.hot ? '已切换喵～（热加载）' : '已应用喵～（注入器已重启）') : '失败：' + d2.error,
+        d2.ok ? 'ok' : 'warn',
+      );
+    } catch {
+      setStatus('本地面板服务没响应，双击 launch.bat 后生效', 'warn');
+    }
+  } finally {
+    $('apply').disabled = false;
+    $('apply2').disabled = false;
+  }
+}
+
+/* ============================================================ 轮播 */
+function startAuto() {
+  stopAuto();
+  const sec = Number($('autoInt').value) || 60;
+  setStatus(`自动轮播：每 ${sec >= 60 ? sec / 60 + ' 分钟' : sec + ' 秒'}`);
+  autoTimer = setInterval(() => {
+    const list = visible();
+    if (!list.length) return;
+    const i = list.findIndex((w) => w.id === picked);
+    const nextW = list[(i + 1 + list.length) % list.length];
+    if (nextW) doApply(nextW.id);
+  }, sec * 1000);
+}
+function stopAuto() {
+  if (autoTimer) clearInterval(autoTimer);
+  autoTimer = null;
+}
+
+/* ============================================================ 绑定 */
+document.querySelectorAll('.tabs button').forEach((b) => {
+  b.onclick = () => {
+    document.querySelectorAll('.tabs button').forEach((x) => x.classList.remove('on'));
+    b.classList.add('on');
+    ['wall', 'look', 'play'].forEach((t) => $('tab-' + t).classList.toggle('hide', t !== b.dataset.tab));
+  };
+});
+
+document.querySelectorAll('.chip').forEach((c) => {
+  c.onclick = () => {
+    document.querySelectorAll('.chip').forEach((x) => x.classList.remove('on'));
+    c.classList.add('on');
+    kindFilter = c.dataset.kind;
+    render();
+  };
+});
+
+/* 外观滑块：拖动时实时生效（节流 ~90ms，松手后再补一次尾包）。
+   只改样式，不换壁纸、不重启注入器 —— 所以拖动是顺滑的。 */
+let restyleAt = 0;
+let restyleTimer = null;
+let restyleSeq = 0;
+async function pushRestyle() {
+  const p = params();
+  const my = ++restyleSeq;
+  restyleAt = Date.now();
+
+  /* 旧版 mcp-server 会悄悄丢掉 fps 参数：改过帧率就回读一次配置确认，别假报成功 */
+  const needFpsCheck = p.fps !== cfgFps;
+  const fpsOk = async () => {
+    if (!needFpsCheck) return true;
+    try {
+      const s = await (await fetch(API + '/api/status', { cache: 'no-store' })).json();
+      const got = Number(s?.config?.sceneFps);
+      if (Number.isFinite(got)) cfgFps = got;
+      return got === Number(p.fps);
+    } catch {
+      return true; /* 查不到就不吓唬人 */
+    }
+  };
+
+  /* 侧边栏面板优先走 MCP：iframe 的 CSP 可能挡 fetch。
+     没握手（浏览器直接打开）或旧版 mcp-server 没这个工具时落 HTTP。 */
+  if (hostReady) {
+    try {
+      const d = await callTool('restyle_wallpaper', {
+        veil: p.veil,
+        panel: p.panel,
+        blur: p.blur,
+        dim: p.dim,
+        fps: p.fps,
+        accentLight: accent,
+      });
+      const ok = !!(d && (d.ok === true || d.hot === true));
+      if (ok) {
+        if (my !== restyleSeq) return;
+        if (!(await fpsOk())) {
+          setStatus('帧率已记录（重启 ZCode 后滑块才会实时生效）', 'warn');
+          return;
+        }
+        setStatus('外观已实时生效喵～', 'ok');
+        return;
+      }
+      /* 没成功（旧版 mcp-server / 主机没回话）→ 继续走 HTTP，别在这里假装成功 */
+    } catch {
+      /* 落 HTTP */
+    }
+  }
+
+  try {
+    const r = await fetch(API + '/api/restyle', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({
+        veil: p.veil,
+        panel: p.panel,
+        blur: p.blur,
+        dim: p.dim,
+        fps: p.fps,
+        accentLight: accent,
+      }),
+    });
+    const d = await r.json();
+    if (my !== restyleSeq) return; // 已经有更新的一次在路上
+    if (d.ok && !(await fpsOk())) {
+      setStatus('帧率已记录（注入器没在跑，下次启动生效）', 'warn');
+      return;
+    }
+    setStatus(
+      d.ok
+        ? '外观已实时生效喵～'
+        : d.reason === 'old-injector'
+          ? '外观已保存（注入器是旧版，重启 ZCode 后滑块才能实时生效）'
+          : '外观已保存（注入器没在跑，下次启动生效）',
+      d.ok ? 'ok' : 'warn',
+    );
+  } catch {
+    if (my === restyleSeq) setStatus('外观已保存（面板服务没响应）', 'warn');
+  }
+}
+function scheduleRestyle() {
+  const wait = Math.max(0, 90 - (Date.now() - restyleAt));
+  clearTimeout(restyleTimer);
+  restyleTimer = setTimeout(pushRestyle, wait);
+}
+
+/* 滑块轨道填充：把已走过的部分画成强调色，剩下的留灰 */
+function paintRange(el) {
+  if (!el) return;
+  const min = Number(el.min || 0);
+  const max = Number(el.max || 100);
+  const v = Number(el.value);
+  const p = max > min ? ((v - min) / (max - min)) * 100 : 0;
+  el.style.setProperty('--p', p.toFixed(2) + '%');
+}
+
+['veil', 'panel', 'blur', 'dim', 'fps', 'vol'].forEach((k) => {
+  const el = $(k);
+  const out = $(k + 'V');
+  if (!el) return;
+  paintRange(el);
+  if (!out) return;
+  el.oninput = () => {
+    out.textContent = el.value;
+    paintRange(el);
+    /* fps 现在也是就地生效（引擎 setFps），只剩音量没有实现 */
+    if (k !== 'vol') scheduleRestyle();
+  };
+});
+
+$('q').oninput = render;
+
+/* 强调色：色板 / 取色器 → 立刻推一次 */
+document.querySelectorAll('.sw[data-c]').forEach((b) => {
+  b.onclick = () => setAccent(b.dataset.c);
+});
+const accentPick = $('accentPick');
+if (accentPick) accentPick.oninput = () => setAccent(accentPick.value);
+$('apply').onclick = () => doApply();
+$('apply2').onclick = () => doApply();
+$('stop').onclick = async () => {
+  stopAuto();
+  $('auto').checked = false;
+  setStatus('正在移除…');
+  try {
+    if (hostReady) await callTool('remove_wallpaper', {}).catch(() => null);
+  } catch {}
+  try {
+    const r = await fetch(API + '/api/stop', { method: 'POST' });
+    const d = await r.json();
+    if (!d.ok) {
+      setStatus('移除失败：' + (d.error || '未知原因'), 'warn');
+      return;
+    }
+    const bad = (d.cleaned || []).filter((c) => !c.ok);
+    setStatus(
+      bad.length ? '已移除（旧注入器没还原干净，刷新一次就好）' : '已移除，页面已还原喵～',
+      bad.length ? 'warn' : 'ok',
+    );
+  } catch {
+    setStatus('移除快捷键：Ctrl+C 关掉注入器窗口', 'warn');
+  }
+};
+
+$('auto').onchange = () => {
+  if ($('auto').checked) startAuto();
+  else { stopAuto(); setStatus('已停止轮播'); }
+};
+$('autoInt').onchange = () => { if ($('auto').checked) startAuto(); };
+
+/* 翻页按钮已按用户要求移除 —— 直接鼠标滚轮浏览网格即可 */
+
+/* ============================================================ 启动 */
+(async () => {
+  /* 先握手；失败就说明是在普通浏览器里打开的 */
+  try {
+    const res = await rpc('ui/initialize', {
+      appInfo: { name: 'zcode-wallpaper', version: '0.6.0' },
+      appCapabilities: {},
+      protocolVersion: PROTOCOL_VERSION,
+    });
+    notify('ui/notifications/initialized');
+    hostReady = true;
+    console.log('[wallpaper] ui/initialize ok', res && res.protocolVersion);
+  } catch (e) {
+    console.warn('[wallpaper] MCP 握手失败，改用 HTTP：', e.message);
+  }
+
+  try {
+    if (hostReady) {
+      await loadViaMcp();
+      if (!all.length) await loadViaHttp(); // MCP 通道异常时兜底
+    } else {
+      await loadViaHttp();
+    }
+  } catch (e) {
+    try {
+      await loadViaHttp();
+    } catch (e2) {
+      setStatus('加载失败：' + (e2.message || e2), 'warn');
+      $('grid').innerHTML = '<div class="status warn">壁纸库加载失败<br>本地面板服务（8892）没有响应</div>';
+      return;
+    }
+  }
+
+  syncControls();
+  render();
+  setStatus(`共 ${all.length} 个壁纸` + (hostReady ? '' : '（HTTP 通道）'));
+})();
+</script>
+</body>
+</html>

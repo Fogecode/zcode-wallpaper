@@ -1,0 +1,19 @@
+{
+  "_说明": "壁纸来源：本地图片/视频路径，或 \"we:<工坊ID>\" 从 Wallpaper Engine 壁纸库选；留空用渐变",
+  "wallpaper": "",
+  "_说明_we": "Wallpaper Engine 工坊目录；留空自动探测 D:/C:/E: 等常见 Steam 路径",
+  "weRoot": "",
+  "_说明_mode": "壁纸模式：auto=scene 类自动走实时渲染、视频/图片走 CSS 层；css=强制 CSS 层；scene=强制实时渲染",
+  "mode": "auto",
+  "sceneFps": 30,
+  "_说明2": "veil=遮罩浓度(0-100)，越高字越清楚、壁纸越淡；panelOpacity=面板不透明度(0-100)，越低越透出壁纸",
+  "veil": 10,
+  "panelOpacity": 30,
+  "_说明3": "blur=壁纸自身模糊(px)；dim=壁纸亮度(0-150，100为原亮度)",
+  "accentLight": "#7c3aed",
+  "accentDark": "#a78bfa",
+  "blur": 0,
+  "dim": 100,
+  "_说明4": "startPort=调试端口；只绑 127.0.0.1",
+  "cdpPort": 9222
+}

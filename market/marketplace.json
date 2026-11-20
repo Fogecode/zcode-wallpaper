@@ -1,0 +1,26 @@
+{
+  "name": "personal",
+  "description": "个人插件源（本地 http 服务）",
+  "plugins": [
+    {
+      "name": "zcode-wallpaper",
+      "version": "0.7.5",
+      "description": "给 ZCode 加壁纸背景与毛玻璃面板：读 Wallpaper Engine 工坊壁纸、scene 实时渲染、侧栏面板选图与调参。",
+      "description_i18n": {
+        "en": "Wallpaper background and frosted-glass panels for ZCode: browse Wallpaper Engine workshop wallpapers, live scene rendering, sidebar panel for picking and tuning.",
+        "zh-CN": "给 ZCode 加壁纸背景与毛玻璃面板：读 Wallpaper Engine 工坊壁纸、scene 实时渲染、侧栏面板选图与调参。"
+      },
+      "author": {
+        "name": "aszpcio7"
+      },
+      "category": "utilities",
+      "source": {
+        "source": "url",
+        "type": "zip",
+        "url": "http://127.0.0.1:8898/dist/zcode-wallpaper-0.7.5.zip",
+        "sha256": "a04ac5f9f903926d582acc157c630a38e98b5a8a095ee9b0a497c9e499bd6d90",
+        "path": "zcode-wallpaper"
+      }
+    }
+  ]
+}

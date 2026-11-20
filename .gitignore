@@ -1,0 +1,22 @@
+# 运行产物（本机生成）
+runtime/cache/
+runtime/logs/
+runtime/rt/
+*.log
+
+# 打包产物（node market/build.mjs 随时重新生成）
+market/.build/
+market/dist/
+
+# 工具状态
+.mimosa/
+**/.mimosa/
+
+# 本机开发交接文档（含机器路径与个人上下文，只留在本地不入库）
+docs/
+
+# 本机实测截图（背景含第三方壁纸画面，版权归各作者）——不入库
+runtime/preview/
+
+# 本地开发说明（含目录/流程细节，不对外发布）
+开发说明.md
