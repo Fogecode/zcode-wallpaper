@@ -1,6 +1,6 @@
 {
   "name": "zcode-wallpaper",
-  "version": "0.7.6",
+  "version": "0.7.7",
   "description": "给 ZCode 加壁纸背景与毛玻璃面板：读 Wallpaper Engine 工坊壁纸、scene 实时渲染、侧栏面板选图与调参。",
   "description_i18n": {
     "en": "Wallpaper background and frosted-glass panels for ZCode: browse Wallpaper Engine workshop wallpapers, live scene rendering, sidebar panel for picking and tuning.",
@@ -17,10 +17,7 @@
       "command": "node",
       "args": [
         "${ZCODE_PLUGIN_ROOT}/bin/mcp-server.mjs"
-      ],
-      "env": {
-        "ZW_SCRIPTS": "${ZCODE_PLUGIN_ROOT}/bin"
-      }
+      ]
     }
   },
   "ui": {

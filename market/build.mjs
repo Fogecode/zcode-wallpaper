@@ -31,13 +31,19 @@ const PLUGIN_NAME = 'zcode-wallpaper';
 const PORT = Number(process.env.MARKET_PORT || 8898);
 const HOST = `http://127.0.0.1:${PORT}`;
 
-/** 插件静态部分（manifest / skill / README / LICENSE） */
-const SRC_PLUGIN = join(HERE, 'plugin');
+/** 插件静态部分（manifest / skill / README / LICENSE）——
+ *  两种布局自动探测：
+ *    仓库布局  <根>/market/build.mjs + <根>/plugin/
+ *    车间布局  <车间>/plugins-market/build.mjs + <车间>/plugins-market/plugin/ */
+const LAYOUT_ROOT = dirname(HERE);
+const SRC_PLUGIN =
+  [join(LAYOUT_ROOT, 'plugin'), join(HERE, 'plugin')].find((p) =>
+    existsSync(join(p, '.zcode-plugin', 'plugin.json')),
+  ) ?? join(LAYOUT_ROOT, 'plugin');
 
 /** 运行时来源：两种布局自动探测 ——
  *   仓库布局  <根>/market/build.mjs + <根>/runtime/
  *   车间布局  <车间>/plugins-market/build.mjs + <车间>/scripts/zcode-wallpaper/ */
-const LAYOUT_ROOT = dirname(HERE);
 const SRC_RUNTIME =
   [join(LAYOUT_ROOT, 'runtime'), join(LAYOUT_ROOT, 'scripts', 'zcode-wallpaper')]
     .find((p) => existsSync(join(p, 'start.mjs'))) ?? join(LAYOUT_ROOT, 'runtime');
